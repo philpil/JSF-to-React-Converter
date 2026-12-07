@@ -79,6 +79,24 @@ README-REACT.md         # beginner-friendly guide to the generated project
    npm test               # Vitest + React Testing Library
    ```
 
+## Standalone .exe version (no IntelliJ needed)
+
+Prefer a double-clickable program? See **`README-EXE.md`**.
+
+- **Easiest:** download the ready-made `TasklyConverter.exe` from
+  GitHub Releases (or the `TasklyConverter-windows` artifact from the
+  Actions tab), unzip it, double-click it, pick your JSF folder and
+  an output folder, and press **Convert to React**.
+- **Or build it yourself on Windows:** run `package-exe.bat` — it
+  builds the jar with Maven, then uses `jpackage` to bundle a Java
+  runtime into `dist\TasklyConverter\TasklyConverter.exe`. It must be
+  run on Windows; `jpackage` cannot cross-build a Windows .exe
+  from Linux or macOS.
+- The GUI, the .exe and the command-line version all call the same
+  converter code, so they produce exactly the same React output.
+  Your backend is unchanged and no separate Java install is needed
+  to run the .exe.
+
 ## How the conversion works
 
 ### Pages (`.xhtml` → `src/pages/*.tsx`)
@@ -218,9 +236,14 @@ real backend, 3) nice-to-have polish.
 
 ```
 pom.xml                                  # Java 17, no external dependencies
-run.sh / run.bat                         # run the converter via Maven
+run.sh / run.bat                         # run the converter via Maven (command line)
+package-exe.bat                          # build the Windows .exe yourself (on Windows, with jpackage)
+package-app.sh                           # same packaging for Linux/macOS (testing only)
+README-EXE.md                            # standalone .exe version: download, build, use
+.github/workflows/build-exe.yml         # GitHub Actions builds the Windows .exe on windows-latest
 src/main/java/com/taskly/jsf2react/
   JsfToReactConverter.java               # the whole converter (plain Java only)
+  JsfToReactGui.java                     # Swing window used by the .exe (folder pickers + log)
 src/test/resources/sample-jsf/           # sample JSF input used for testing
   login.xhtml, dashboard.xhtml         # h:/p: tags, EL, dataTable, dialog, selects
   DashboardBean.java, LoginBean.java    # @Named beans, enum fields, button handlers
@@ -251,3 +274,20 @@ npm test                       # Vitest, 8 tests on the sample
 
 Also try the error paths: a missing input folder prints a clear error
 and exits, and running with no arguments prompts for both folders.
+
+## Testing the .exe packaging
+
+The Windows .exe itself can only be built on Windows (or by the
+GitHub Actions workflow, which runs on `windows-latest`). The
+packaging was verified on Linux in the same way, with the same
+`jpackage` command: the GUI classes compile with `javac`, a runnable
+jar opens the GUI window (tested under Xvfb), `jpackage --type
+app-image` builds a working app image, and the packaged launcher
+opens the GUI. The GUI's conversion path was also tested directly
+against the sample (`convertProject`): missing input throws a clear
+error instead of exiting, and the sample output is complete with
+real `/api/tasks` endpoints in `TaskService.ts`. Maven itself was
+not verified here — plugin downloads from Maven Central fail
+through this sandbox's egress proxy with an SSL error, the same
+limitation noted above — so on Phil's work laptop `mvn clean
+package` should work normally.

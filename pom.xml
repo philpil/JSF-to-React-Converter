@@ -32,6 +32,26 @@
                     <release>17</release>
                 </configuration>
             </plugin>
+            <!--
+                The runnable jar opens the GUI (JsfToReactGui) when double-clicked
+                or run with `java -jar target/jsf2react-1.0.0.jar`. The command-line
+                converter is still available as:
+                    java -cp target/jsf2react-1.0.0.jar com.taskly.jsf2react.JsfToReactConverter
+                There are no external dependencies, so this plain jar is already
+                self-contained — no shade/assembly plugin is needed.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.taskly.jsf2react.JsfToReactGui</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>

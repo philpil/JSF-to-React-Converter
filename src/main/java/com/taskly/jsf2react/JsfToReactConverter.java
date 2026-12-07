@@ -44,6 +44,11 @@ import java.util.stream.Stream;
  *   <li>Everything it cannot map is listed in
  *       {@code CONVERSION-REPORT.md} in the output, never silently dropped.</li>
  * </ul>
+ *
+ * <p>There is also a graphical launcher,
+ * {@code JsfToReactGui}, which opens a window with folder pickers and a
+ * log area. It calls {@link #convertProject(Path, Path)} below, so the
+ * GUI and the command line share exactly the same conversion code.</p>
  */
 public class JsfToReactConverter {
 
@@ -197,6 +202,34 @@ public class JsfToReactConverter {
 
     public static void main(String[] args) throws Exception {
         new JsfToReactConverter().run(args);
+    }
+
+    /**
+     * Programmatic entry point, used by the GUI launcher
+     * ({@code JsfToReactGui}) and by the packaged .exe.
+     *
+     * <p>Unlike {@link #main(String[])}, this never prompts on stdin and
+     * never calls {@code System.exit} — it throws
+     * {@code IllegalArgumentException} if the input folder is not a
+     * directory, so a GUI can show the error in a dialog instead.
+     * A fresh converter instance is used for every call, so calling it
+     * twice in one process is safe.</p>
+     *
+     * @param inputDir  folder containing the .xhtml pages and Java beans
+     * @param outputDir folder the React project is written to (created if needed)
+     * @throws IOException if reading the input or writing the output fails
+     */
+    public static void convertProject(Path inputDir, Path outputDir) throws IOException {
+        if (inputDir == null || !Files.isDirectory(inputDir)) {
+            throw new IllegalArgumentException(
+                    "Input folder does not exist or is not a directory: "
+                            + (inputDir == null ? "null" : inputDir.toAbsolutePath())
+                            + ". It should be the folder containing your .xhtml files and Java beans.");
+        }
+        if (outputDir == null) {
+            throw new IllegalArgumentException("Output folder is required.");
+        }
+        new JsfToReactConverter().convert(inputDir, outputDir);
     }
 
     private void run(String[] args) throws Exception {
