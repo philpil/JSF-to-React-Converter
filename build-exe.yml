@@ -1,0 +1,102 @@
+# Build the standalone Windows .exe for the Taskly JSF-to-React converter.
+#
+# Runs on windows-latest, because jpackage can only build a Windows .exe
+# on Windows — it cannot cross-build one from Linux or macOS.
+#
+# What Phil gets:
+#   - On every push to main and every pull request: the built
+#     TasklyConverter.exe app image is uploaded as a workflow artifact
+#     ("TasklyConverter-windows"), downloadable from the Actions tab.
+#   - When a version tag is pushed (e.g. v1.0.0): the .exe app image is
+#     zipped and attached to a GitHub Release, so Phil can download it
+#     from the Releases page with no build step at all.
+#
+# The .exe bundles a Java runtime (via jpackage), so the machine that
+# runs it needs no IntelliJ and no separate Java install. The backend
+# is unchanged: the converter reuses the existing REST endpoints from
+# the JSF service classes, exactly as the command-line version does.
+
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build the jar with Maven
+        run: mvn -q clean package
+
+      - name: Check the jar was built
+        run: |
+          if (-not (Test-Path target\jsf2react-1.0.0.jar)) {
+            throw "target\jsf2react-1.0.0.jar was not built"
+          }
+
+      - name: Build the Windows app image with jpackage
+        run: |
+          jpackage `
+            --input target `
+            --name TasklyConverter `
+            --main-jar jsf2react-1.0.0.jar `
+            --main-class com.taskly.jsf2react.JsfToReactGui `
+            --type app-image `
+            --dest dist `
+            --app-version 1.0.0 `
+            --vendor Taskly `
+            --description "Taskly JSF to React Converter" `
+            --java-options "-Dfile.encoding=UTF-8"
+
+      - name: Check the exe was built
+        run: |
+          if (-not (Test-Path dist\TasklyConverter\TasklyConverter.exe)) {
+            throw "dist\TasklyConverter\TasklyConverter.exe was not built"
+          }
+
+      - name: Upload the Windows exe as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TasklyConverter-windows
+          path: dist/TasklyConverter
+          if-no-files-found: error
+
+      # Only for version tags (e.g. git tag v1.0.0 && git push origin v1.0.0):
+      # zip the app image and attach it to a GitHub Release.
+      - name: Zip the app image for the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: Compress-Archive -Path dist\TasklyConverter -DestinationPath dist\TasklyConverter-windows.zip
+
+      - name: Attach the exe to a GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/TasklyConverter-windows.zip
+          body: |
+            Taskly JSF to React Converter — standalone Windows .exe.
+
+            Download TasklyConverter-windows.zip, unzip it, and double-click
+            TasklyConverter.exe. Pick your JSF project folder and an output
+            folder, press Convert, and a React + TypeScript project is written
+            to the output folder. No IntelliJ and no separate Java install needed.
+
+            Your backend is unchanged — the converter reuses the real REST
+            endpoints your JSF service classes already call.
