@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="content">
+        <h2>Login</h2>
+        <h:form id="loginForm">
+            <h:outputLabel for="username" value="Username" />
+            <h:inputText id="username" value="#{loginBean.username}" required="true" />
+
+            <h:outputLabel for="password" value="Password" />
+            <h:inputSecret id="password" value="#{loginBean.password}" required="true" />
+
+            <h:outputText value="#{loginBean.message}" styleClass="message" />
+
+            <h:commandButton value="Login" action="#{loginBean.login}" />
+        </h:form>
+        <p:calendar value="#{loginBean.lastLoginDate}" pattern="dd/MM/yyyy" />
+    </ui:define>
+</ui:composition>
+</html>

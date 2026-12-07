@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="content">
+        <h2>Dashboard</h2>
+
+        <h:form id="taskForm">
+            <h:panelGrid columns="2">
+                <h:outputLabel for="title" value="Title" />
+                <h:inputText id="title" value="#{dashboardBean.title}" required="true" />
+
+                <h:outputLabel for="description" value="Description" />
+                <h:inputTextarea id="description" value="#{dashboardBean.description}" />
+
+                <h:outputLabel for="status" value="Status" />
+                <h:selectOneMenu id="status" value="#{dashboardBean.status}">
+                    <f:selectItem itemValue="TODO" itemLabel="To do" />
+                    <f:selectItem itemValue="IN_PROGRESS" itemLabel="In progress" />
+                    <f:selectItem itemValue="DONE" itemLabel="Done" />
+                </h:selectOneMenu>
+
+                <h:outputLabel for="priority" value="Priority" />
+                <p:selectOneMenu id="priority" value="#{dashboardBean.priority}">
+                    <f:selectItem itemValue="LOW" itemLabel="Low" />
+                    <f:selectItem itemValue="MEDIUM" itemLabel="Medium" />
+                    <f:selectItem itemValue="HIGH" itemLabel="High" />
+                </p:selectOneMenu>
+
+                <h:outputLabel for="dueDate" value="Due date" />
+                <p:calendar id="dueDate" value="#{dashboardBean.dueDate}" pattern="dd/MM/yyyy" />
+
+                <h:outputLabel for="completed" value="Completed" />
+                <h:selectBooleanCheckbox id="completed" value="#{dashboardBean.completed}" />
+            </h:panelGrid>
+
+            <h:outputText value="#{dashboardBean.message}" styleClass="message" />
+
+            <!-- Button handler: action + actionListener, both wired to DashboardBean -->
+            <h:commandButton value="Save task" action="#{dashboardBean.save}"
+                             actionListener="#{dashboardBean.onSave}" />
+            <p:commandButton value="Show details" action="#{dashboardBean.showDetails}" />
+        </h:form>
+
+        <c:if test="#{dashboardBean.showDialog}">
+            <p>Details are shown below.</p>
+        </c:if>
+
+        <p:dialog header="Task details" visible="#{dashboardBean.showDialog}">
+            <h:outputText value="#{dashboardBean.title}" />
+            <h:outputText value="#{dashboardBean.description}" />
+        </p:dialog>
+
+        <h3>All tasks (from TaskController / TaskService)</h3>
+        <h:dataTable value="#{taskController.tasks}" var="task">
+            <h:column>
+                <f:facet name="header">Title</f:facet>
+                #{task.title}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Status</f:facet>
+                #{task.status}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Priority</f:facet>
+                #{task.priority}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Actions</f:facet>
+                <h:commandButton value="Delete" action="#{taskController.deleteTask(task)}" />
+            </h:column>
+        </h:dataTable>
+
+        <h3>Quick notes</h3>
+        <ui:repeat value="#{dashboardBean.items}" var="item">
+            <h:outputText value="#{item}" />
+        </ui:repeat>
+    </ui:define>
+</ui:composition>
+</html>
