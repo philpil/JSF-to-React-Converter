@@ -1,4 +1,4 @@
-# Taskly — JSF to React Converter
+# JSF to React Converter
 
 A small, plain-Java tool that converts a JSF / PrimeFaces project
 (`.xhtml` pages + Java managed beans) into a runnable React + TypeScript
@@ -43,7 +43,7 @@ README-REACT.md         # beginner-friendly guide to the generated project
 | `src/main.tsx` | faces-config / startup |
 | `src/App.tsx` | Template + navigation (simple page switcher) |
 
-## How to use it (work laptop, IntelliJ)
+## How to use it (windows, IntelliJ)
 
 1. **Download this project.** Go to `github.com/philpil/Taskly`,
    **Code > Download ZIP**, unzip it.
